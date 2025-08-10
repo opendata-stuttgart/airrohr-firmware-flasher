@@ -1,13 +1,13 @@
 # Sensor.Community flashing tool
 
-
-## Modified flasher to burn the Wifi credentials at once.
+## Modified flasher to burn the Wifi credentials at once
 
 spiffsgen.py added and kindly modified by @DeeKey
 
 ![Modified GUI](images/modified_GUI2.png)
 
 config.json example:
+
 ```json
 {
    "SOFTWARE_VERSION":"NRZ-2020-133",
@@ -75,6 +75,7 @@ config.json example:
    "ssl_influx":false
 }
 ```
+
 ## Binary builds and downloads
 
 Our main target is having working prebuilt binaries for users to simply download and run, to avoid all the setup below.
@@ -84,15 +85,15 @@ Note: you need drivers for the USB2serial chipset:
 
 * Drivers for NodeMCU v3 (CH340)
 
-    * [Windows](http://www.wch.cn/downloads/file/5.html) (Windows 10 should be able to automatically download these; [2018/09/04 v3.4 mirror](https://d.inf.re/luftdaten/CH341SER.ZIP))
-    * [MacOS](http://www.wch.cn/downloads/file/178.html) ([2018/09/04 v1.4 mirror](https://d.inf.re/luftdaten/CH341SER_MAC.ZIP))
+  * [Windows](http://www.wch.cn/downloads/file/5.html) (Windows 10 should be able to automatically download these; [2018/09/04 v3.4 mirror](https://d.inf.re/luftdaten/CH341SER.ZIP))
+  * [MacOS](http://www.wch.cn/downloads/file/178.html) ([2018/09/04 v1.4 mirror](https://d.inf.re/luftdaten/CH341SER_MAC.ZIP))
 
 * Drivers for NodeMCU v2 ([CP2102](https://www.silabs.com/products/development-tools/software/usb-to-uart-bridge-vcp-drivers))
 
-    * [Windows 10](https://www.silabs.com/documents/public/software/CP210x_Universal_Windows_Driver.zip), [Windows 7/8/8.1](https://www.silabs.com/documents/public/software/CP210x_Windows_Drivers.zip) (Windows 10 should be able to automatically download these)
-    * [MacOS](https://www.silabs.com/documents/public/software/Mac_OSX_VCP_Driver.zip)
+  * [Windows 10](https://www.silabs.com/documents/public/software/CP210x_Universal_Windows_Driver.zip), [Windows 7/8/8.1](https://www.silabs.com/documents/public/software/CP210x_Windows_Drivers.zip) (Windows 10 should be able to automatically download these)
+  * [MacOS](https://www.silabs.com/documents/public/software/Mac_OSX_VCP_Driver.zip)
 
-On Linux you should not need drivers, as they are usually already there, but you need to check that you as user have the permission to use the serial devices (otherwise you likely see an error like *serial.serialutil.SerialException: [Errno 13] could not open port /dev/ttyUSB0: [Errno 13] Permission denied: '/dev/ttyUSB0'*). 
+On Linux you should not need drivers, as they are usually already there, but you need to check that you as user have the permission to use the serial devices (otherwise you likely see an error like *serial.serialutil.SerialException: [Errno 13] could not open port /dev/ttyUSB0: [Errno 13] Permission denied: '/dev/ttyUSB0'*).
 
 * Debian/Ubuntu: add your user to the group `dialout` with `sudo usermod -a -G dialout ${USER}` (you may need to restart the desktop to apply your new group settings).
 
@@ -120,42 +121,43 @@ If you want to delete/reset all settings on the device (e.g. the Wifi credential
 
 ![Flashing is finished, take a note of the sensor ID (here: 1596171)](images/airrohr-flasher_flash_finished.png "Flashing is finished, take a note of the sensor ID (here: 1596171)")
 
-
 ### Further steps
 
-Now your device is flashed, you may now 
+Now your device is flashed, you may now
 
-1. connect the sensors to it, 
-2. configure the WiFi (connect your computer/smartphone to the AP `feinstaubsensor-<sensorID>` and open up http://192.168.4.1/ in a browser) and 
-3. finally register the sensor at https://devices.sensor.community/ with your *Sensor ID*
-
-
+1. connect the sensors to it,
+2. configure the WiFi (connect your computer/smartphone to the AP `feinstaubsensor-<sensorID>` and open up <http://192.168.4.1/> in a browser) and
+3. finally register the sensor at <https://devices.sensor.community/> with your *Sensor ID*
 
 ## Building the software
 
 ### Linux
 
-Currently Linux builds require *Python 3.6* (but 3.7 and 3.9 seems to work fine as
-well), GNU make and Qt Linguist tools. Following packages should suffice on
-Ubuntu (tested on Ubuntu 18.04 and Ubuntu 20.04):
+Linux builds require GNU make and Qt tools. We recommend using an isolated Python via `uv` (Python 3.9).
 
-    sudo apt install qttools5-dev-tools pyqt5-dev-tools qt5-default python3-pip python3.6 make
+Install OS packages (Ubuntu/Debian):
+
+`sudo apt install -y qttools5-dev-tools pyqt5-dev-tools python3-pip make`
 
 On Fedora (tested on Fedora 31):
-    
-    sudo dnf install qt5-qttools-devel python3-devel make
-    sudo ln -s /usr/bin/lrelease-qt5 /usr/bin/lrelease
 
-If you want to build in a python virtualenv (recommended) you should create one with
+```bash
+sudo dnf install qt5-qttools-devel python3-devel make
+sudo ln -s /usr/bin/lrelease-qt5 /usr/bin/lrelease
+```
 
-	pip install virtualenvwrapper
-    mkvirtualenv -p "$(which python3)" airrohr-firmware-flasher
-    # deactivate # to leave the virtualenv later
-    # workon airrohr-firmware-flasher to re-enter virtualenv
+If you want to build in a Python virtual environment (recommended), use `uv`:
 
-Then, to install python dependencies and build the binary use:
+```bash
+# Create and use a local .venv pinned to Python 3.9
+uv venv --python 3.9 .venv
+# Install project dependencies into that venv
+make deps
+```
 
-    make deps dist
+Then you can build the packaged binary with:
+
+`make dist`
 
 The built binary will be `dist/airrohr-flasher`.
 
@@ -168,15 +170,16 @@ To install python and cygwin dependencies and build everything use
 `deploy\windows-build.bat` batch script.
 
 ### MacOS
+
 Currently MacOS builds require *Python 3.6*, `dmgbuild` tool (`pip3 install
 dmgbuild`) and Qt SDK installed (just the "Qt >
 5... > macOS" part in installer) with following added to $PATH (check version part):
 
-    export PATH="$HOME/Qt/5.11.1/clang_64/bin:/Library/Frameworks/Python.framework/Versions/3.6/bin:$PATH"
+`export PATH="$HOME/Qt/5.11.1/clang_64/bin:/Library/Frameworks/Python.framework/Versions/3.6/bin:$PATH"`
 
 Then just install dependencies and build everything using:
 
-    make deps dmg
+`make deps dmg`
 
 ### Binary build debugging
 
@@ -188,41 +191,55 @@ stack trace to `cmd` popup.
 
 ## Development
 
-Both build & runtime requirements are defined in `requirements.txt` file. In
-order to install these use the following command:
+We use a simple GNU Make workflow and recommend an isolated environment via `uv` (Python 3.9).
 
-    pip install -r requirements.txt
+Prereqs (Ubuntu/Debian): `sudo apt install -y qttools5-dev-tools pyqt5-dev-tools python3-pip make`
 
-To manage dynamic UI and translation binaries generation we use a very simple
-GNU make-based build system.
+Setup once per clone:
 
-To simply build everything needed to run `airrohr-flasher.py` run:
+```bash
+# Create local virtualenv pinned to Python 3.9
+uv venv --python 3.9 .venv
+# Install Python dependencies into the venv
+make deps
+```
 
-    make
+Common tasks:
 
-To build and run use:
+```bash
+# Build generated UI (.ui -> .py) and translation (.ts -> .qm) assets
+make
 
-    make run
+# Run the app from source
+make run
 
-To remove all build artifacts use:
+# Build a distributable binary with PyInstaller
+make dist
 
-    make clean
+# Update translation .ts files from sources
+make i18n-update
 
-All requirements are set up using wildcards, so, in theory, `Makefile` shouldn't
-need much changes in near future.
+# Clean generated artifacts (.py from .ui, .qm, build/, dist/)
+make clean
+```
+
+Notes:
+
+* The `Makefile` uses the local venv at `.venv` automatically (`.venv/bin/python`).
+* If you change PyInstaller versions, ensure `pyinstaller-hooks-contrib` is compatible. With the current pin (`pyinstaller==4.10`), a compatible hooks version is installed by `make deps`. If you upgrade PyInstaller (e.g. `>=6`), reinstall deps (`make deps`) before `make dist`.
 
 ## Translations
 
 All translation files are located in the `i18n` folder. The files have to be named
-with the language name accourding to https://doc.qt.io/qt-5/qlocale.html#Language-enum (part after `QLocale::`).
+with the language name accourding to <https://doc.qt.io/qt-5/qlocale.html#Language-enum> (part after `QLocale::`).
 
 The translations can be done with the following tool:
-https://github.com/thurask/Qt-Linguist/releases (Windows binaries, sources available)
+<https://github.com/thurask/Qt-Linguist/releases> (Windows binaries, sources available)
 
-Manual translation can be done by editing the .ts file. 
+Manual translation can be done by editing the .ts file.
 
 ### If english texts are added or changed
 
 In order to rebuild `*.ts` files use:
 
-    make i18n-update
+`make i18n-update`

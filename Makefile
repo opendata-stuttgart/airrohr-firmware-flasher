@@ -5,12 +5,13 @@ PY_FILES = $(wildcard *.py) $(wildcard gui/*.py) $(wildcard airrohrFlasher/*.py)
 UI_COMPILED = $(UI_FILES:.ui=.py)
 TS_COMPILED = $(TS_FILES:.ts=.qm)
 
-# python3.6 on Windows is only available as python.exe
-ifeq (, $(shell which python3))
-PY ?= python
-else
-PY ?= python3
-endif
+# Use uv-managed Python 3.9 virtual environment
+.PHONY: venv
+venv:
+	uv venv --python 3.9 .venv
+
+# Always use the local virtualenv's python
+PY := .venv/bin/python
 
 %.py: %.ui
 	pyuic5 $< -o $@
@@ -33,8 +34,8 @@ i18n-update: $(UI_COMPILED)
 		pylupdate5 $(PY_FILES) -ts $$f -verbose; \
 	done
 
-deps:
-	$(PY) -m pip install --user -U -r requirements.txt
+deps: venv
+	uv pip install -r requirements.txt --python $(PY)
 
 # Here go platform-specific buildsteps
 UNAME_S := $(shell uname -s)
