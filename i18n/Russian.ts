@@ -75,7 +75,7 @@
     <message>
         <location filename="../airrohr-flasher.py" line="626"/>
         <source>Finished in {time:.2f} seconds. Sensor ID: {sensor_id}</source>
-        <translation>Завершено за {time:.2f} секунд. Сенсир ID: {sensor_id}</translation>
+        <translation>Завершено за {time:.2f} секунд. ID сенсора: {sensor_id}</translation>
     </message>
     <message>
         <location filename="../gui/mainwindow.py" line="369"/>
