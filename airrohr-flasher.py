@@ -12,7 +12,8 @@ import logging
 import json
 
 import requests
-from esptool import ESPLoader, erase_flash, write_flash, NotSupportedError
+from esptool import ESPLoader
+from esptool.cmds import detect_chip
 
 import airrohrFlasher
 from airrohrFlasher.qtvariant import QtGui, QtCore, QtWidgets
@@ -41,7 +42,7 @@ def get_chip_id(esp):
     """
     try:
         return esp.chip_id()
-    except NotSupportedError:
+    except Exception:
         return esp.read_mac()
 
 
@@ -369,7 +370,7 @@ class MainWindow(QtWidgets.QMainWindow, mainwindow.Ui_MainWindow):
         
         device = self.boardBox.currentData(ROLE_DEVICE)
         init_baud = ESPLoader.ESP_ROM_BAUD
-        esp = ESPLoader.detect_chip(device, init_baud, 'default_reset', False)
+        esp = detect_chip(device, init_baud, 'default_reset', False)
         self.sensorID = esp.chip_id()
 
         configstring = '{"SOFTWARE_VERSION":"flashingtool","current_lang":"","wlanssid":"","wlanpwd":"","www_username":"admin","www_password":"","fs_ssid":"","fs_pwd":"","www_basicauth_enabled":false,"dht_read":false,"htu21d_read":false,"ppd_read":false,"sds_read":false,"pms_read":false,"hpm_read":false,"npm_read":false,"sps30_read":false,"bmp_read":false,"bmx280_read":false,"sht3x_read":false,"ds18b20_read":false,"dnms_read":false,"dnms_correction":"0.0","temp_correction":"0.0","gps_read":false,"send2dusti":true,"ssl_dusti":false,"send2madavi":true,"ssl_madavi":false,"send2sensemap":false,"send2fsapp":false,"send2aircms":false,"send2csv":false,"auto_update":true,"use_beta":false,"has_display":false,"has_sh1106":false,"has_flipped_display":false,"has_lcd1602":false,"has_lcd1602_27":false,"has_lcd2004":false,"has_lcd2004_27":false,"display_wifi_info":true,"display_device_info":true,"debug":3,"sending_intervall_ms":145000,"time_for_wifi_config":600000,"senseboxid":"","send2custom":false,"host_custom":"192.168.234.1","url_custom":"/data.php","port_custom":80,"user_custom":"","pwd_custom":"","ssl_custom":false,"send2influx":false,"host_influx":"influx.server","url_influx":"/write?db=sensorcommunity","port_influx":8086,"user_influx":"","pwd_influx":"","measurement_name_influx":"feinstaub","ssl_influx":false}'
@@ -469,7 +470,7 @@ class MainWindow(QtWidgets.QMainWindow, mainwindow.Ui_MainWindow):
         progress.emit(self.tr('Connecting...'), 0)
 
         init_baud = min(ESPLoader.ESP_ROM_BAUD, baudrate)
-        esp = ESPLoader.detect_chip(device, init_baud, 'default_reset', False)
+        esp = detect_chip(device, init_baud, 'default_reset', False)
 
         progress.emit(self.tr('Connected. Chip type: {chip_type}').format(
                     chip_type=esp.get_chip_description()), 0)
@@ -584,7 +585,7 @@ class MainWindow(QtWidgets.QMainWindow, mainwindow.Ui_MainWindow):
 
         progress.emit(self.tr('Connecting...'), 0)
         init_baud = min(ESPLoader.ESP_ROM_BAUD, baudrate)
-        esp = ESPLoader.detect_chip(device, init_baud, 'default_reset', False)
+        esp = detect_chip(device, init_baud, 'default_reset', False)
 
         progress.emit(self.tr('Connected. Chip type: {chip_type}').format(
                       chip_type=esp.get_chip_description()), 0)
@@ -618,7 +619,7 @@ class MainWindow(QtWidgets.QMainWindow, mainwindow.Ui_MainWindow):
         progress.emit(self.tr('Connecting...'), 0)
 
         init_baud = min(ESPLoader.ESP_ROM_BAUD, baudrate)
-        esp = ESPLoader.detect_chip(device, init_baud, 'default_reset', False)
+        esp = detect_chip(device, init_baud, 'default_reset', False)
 
         progress.emit(self.tr('Connected. Chip type: {chip_type}').format(
                       chip_type=esp.get_chip_description()), 0)
